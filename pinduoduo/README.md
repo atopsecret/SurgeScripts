@@ -12,6 +12,8 @@
 https://raw.githubusercontent.com/atopsecret/SurgeScripts/main/pinduoduo/pdd-adblock.sgmodule
 ```
 
+已有安装需要在 Surge 中更新模块；只刷新远程 JavaScript 不会更新响应体大小上限。
+
 ### Egern 原生
 
 ```text
@@ -35,7 +37,7 @@ Surge 导入上面的模块并刷新远程脚本缓存；Egern 在模块管理�
 
 - 当前不只处理开屏，运营、推荐和签到领券入口可能受影响。功能异常时先停用模块做对照，再缩小到具体规则
 - 素材拦截带 UA 限定，不影响其他 App 的同形请求
-- 响应脚本最多处理 131072 字节，超过大小或字段结构变化时可能不执行页面改写
+- 响应体改写上限：Surge 为 1 MiB（1,048,576 字节），Egern 仍为 128 KiB（131,072 字节）。超限时客户端跳过脚本；字段结构变化也可能导致不改写
 - 本模块不自动修改主配置的 IPv6 或 DNS 设置；HTTPS 接口改写依赖客户端实际接管、MITM 与证书信任
 - Egern 使用原生 `and.match`：裸 IP 素材必须同时匹配拼多多 UA，QUIC 拒绝只限 `api.pinduoduo.com`；不设置全局 `block_quic`
 - 两端响应脚本先确认精确 API 主机；裸 IP 必须带精确 `Host: api.pinduoduo.com` 或 `api.yangkeduo.com`。只含域名子串或 UA 的请求不视为归属
@@ -54,8 +56,8 @@ node --input-type=module --check < pinduoduo/pdd-ad-block.egern.js
 node --test pinduoduo/tests/egern.test.cjs pinduoduo/tests/canonical.test.cjs
 ```
 
-测试只用内存存储和虚构请求。覆盖六类页面、IPv4/IPv6 裸 IP 与精确 Host、未知导航、错误响应、正文单次消费、十九个推荐接口、素材路径边界和图片 CDN 负例。不访问真实接口；MITM、脚本下载和页面效果需在 Egern 内验收。
+测试只用内存存储和虚构请求。覆盖六类页面、IPv4/IPv6 裸 IP 与精确 Host、未知导航、错误响应、正文单次消费、十九个推荐接口、素材路径边界和图片 CDN 负例。Surge 回归使用 131,370 字节和 512 KiB 的首页样本，验证配置允许改写，并保留商品内容。不访问真实接口；MITM、脚本下载和页面效果需在客户端内验收。
 
-2026-11-14 原目录归并：原回归 **53/53 → 53/53**；迁回 [canonical 回归](<tests/canonical.test.cjs>) **12/12 → 12/12**，当前本目录 **65/65**。`m.pinduoduo.net/vlayer_tab_popup.html` 的精确范围及其 MITM 主机均验证；公共图片 CDN、全局 DNS 与 IPv6 未改。
+2026-11-14 原目录归并：原回归 **53/53 → 53/53**；迁回 [canonical 回归](<tests/canonical.test.cjs>) **12/12 → 12/12**，当时本目录 **65/65**。`m.pinduoduo.net/vlayer_tab_popup.html` 的精确范围及其 MITM 主机均验证；公共图片 CDN、全局 DNS 与 IPv6 未改。
 
 [返回仓库首页](../README.md)
